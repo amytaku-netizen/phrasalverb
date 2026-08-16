@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vocabuil 句動詞100_Taku (No Scroll)</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-color: #0b0c10;
+    --card-bg: rgba(31, 40, 51, 0.7);
+    --text-primary: #66fcf1;
+    --text-secondary: #c5c6c7;
+    --accent: #45a29e;
+    --accent-glow: 0 0 10px #45a29e, 0 0 20px #45a29e;
+    --danger: #ff4b4b;
+    --danger-glow: 0 0 10px #ff4b4b;
+    --correct: #4CAF50;
+    --learned: #ffd700;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100dvh; /* Use dvh for mobile address bars */
+    overflow: hidden; /* Prevent body scroll */
+  }
+  header {
+    width: 100%;
+    padding: 5px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    border-bottom: 1px solid var(--accent);
+    flex-shrink: 0;
+  }
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .controls {
+    width: 100%;
+    max-width: 600px;
+    padding: 5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    background: rgba(11, 12, 16, 0.9);
+    flex-shrink: 0;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--card-bg);
+    padding: 3px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    font-size: 0.75rem;
+  }
+  select, button {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--accent);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  button:hover, select:hover {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: var(--accent-glow);
+  }
+  .btn-active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: var(--accent-glow);
+  }
+  input[type="range"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+    width: 60px;
+  }
+  .main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 600px;
+    padding: 5px 10px 10px 10px;
+    min-height: 0; /* Important for flexible container */
+  }
+  .card {
+    flex: 1;
+    width: 100%;
+    background: var(--card-bg);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    text-align: center;
+    position: relative;
+    box-shadow: var(--accent-glow);
+    min-height: 0; /* Allows shrinking */
+    overflow-y: auto; /* Scroll inside card if content is too tall */
+    backdrop-filter: blur(10px);
+  }
+  .word-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+  .word {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.8rem, 6vw, 2.5rem);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 10px var(--text-primary);
+    margin-bottom: 5px;
+    word-break: break-word;
+  }
+  .hint {
+    font-size: 1rem;
+    color: var(--danger);
+    text-shadow: var(--danger-glow);
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+    min-height: 1.2rem;
+  }
+  .meaning {
+    font-size: clamp(1.1rem, 4vw, 1.4rem);
+    font-weight: 700;
+    color: #f1f1f1;
+    margin-bottom: 10px;
+  }
+  .details-container {
+    width: 100%;
+    text-align: left;
+    margin-top: 10px;
+  }
+  .explanation, .sentence {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .importance {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: #ffeb3b;
+    font-size: 1rem;
+    text-shadow: 0 0 5px #ffeb3b;
+  }
+  .id-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-family: 'Orbitron', sans-serif;
+  }
+  .mark-learned-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--text-secondary);
+    color: var(--text-secondary);
+    padding: 3px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    transition: 0.3s;
+    z-index: 10;
+  }
+  .mark-learned-btn.learned {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+    box-shadow: 0 0 10px var(--correct);
+  }
+  
+  /* Quiz Mode Styles */
+  .quiz-area {
+    display: none;
+    flex: 1;
+    width: 100%;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 8px;
+    min-height: 0;
+  }
+  .quiz-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: clamp(0.9rem, 3vw, 1.1rem);
+    background: rgba(31, 40, 51, 0.8);
+    border: 1px solid var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    transition: 0.2s;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .quiz-btn:active {
+    transform: scale(0.98);
+  }
+  .quiz-correct {
+    background: var(--correct) !important;
+    border-color: var(--correct);
+    box-shadow: 0 0 10px var(--correct);
+  }
+  .quiz-wrong {
+    background: var(--danger) !important;
+    border-color: var(--danger);
+    box-shadow: var(--danger-glow);
+  }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+  .nav-btn {
+    font-size: 1.2rem;
+    padding: 8px 20px;
+    border-radius: 20px;
+  }
+  #btn-show-answer {
+    flex: 1;
+    margin: 0 10px;
+  }
+  .hidden { display: none !important; }
+  .progress {
+    position: absolute;
+    bottom: 12px;
+    left: 10px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    z-index: 10;
+  }
+  #empty-message {
+    font-size: 1.2rem;
+    color: var(--correct);
+    margin: auto;
+    text-align: center;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vocabuil 句動詞100<span style="font-size:0.5em;">_Taku</span></h1>
+</header>
+
+<div class="controls">
+  <div class="control-group">
+    <label>Mode:</label>
+    <button id="btn-mode-enja" class="btn-active">En→Ja</button>
+    <button id="btn-mode-jaen">Ja→En</button>
+  </div>
+  <div class="control-group">
+    <label>Quiz:</label>
+    <button id="btn-quiz-toggle">OFF</button>
+  </div>
+  <div class="control-group">
+    <button id="btn-shuffle">Shuffle</button>
+  </div>
+  <div class="control-group">
+    <select id="filter-select">
+      <option value="all">全て</option>
+      <option value="unlearned">未学習</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label>TTS:</label>
+    <button id="btn-tts" class="btn-active">ON</button>
+    <select id="voice-select" style="max-width: 60px;"></select>
+  </div>
+  <div class="control-group">
+    <label>Auto:</label>
+    <button id="btn-auto">PLAY</button>
+    <input type="range" id="auto-speed-slider" min="1.0" max="5.0" step="0.5" value="2.5">
+    <span id="speed-display" style="min-width:30px;">2.5s</span>
+  </div>
+</div>
+
+<div class="main-area">
+  <div id="flashcard" class="card">
+    <div class="id-badge" id="card-id">#1</div>
+    <div class="importance" id="card-importance">★★★</div>
+    
+    <div class="word-container">
+      <div class="hint hidden" id="card-hint"></div>
+      <div class="word" id="card-word">break down</div>
+      <div class="meaning" id="card-meaning">故障する、崩壊する</div>
+    </div>
+
+    <div class="details-container">
+      <div class="explanation" id="card-explanation"></div>
+      <div class="sentence" id="card-sentence"></div>
+    </div>
+    
+    <div class="progress" id="progress-text">1 / 100</div>
+    <button id="btn-mark-learned" class="mark-learned-btn">✓ 覚えた？</button>
+  </div>
+  
+  <div id="empty-message">🎉 全ての単語を覚えました！</div>
+
+  <div class="quiz-area" id="quiz-area">
+    <button class="quiz-btn"></button>
+    <button class="quiz-btn"></button>
+    <button class="quiz-btn"></button>
+    <button class="quiz-btn"></button>
+  </div>
+
+  <div class="nav-buttons" id="nav-buttons">
+    <button id="btn-prev" class="nav-btn">◀</button>
+    <button id="btn-show-answer" class="nav-btn">Answer</button>
+    <button id="btn-next" class="nav-btn">▶</button>
+  </div>
+</div>
+
+<script>
+const wordsData = [
+  {
+    "id": 1,
+    "word": "break down",
+    "meaning": "故障する、崩壊する",
+    "explanation": "「壊れて(break) 機能が下に落ちる(down)」から、機械が動かなくなったり精神的に崩れたりするイメージ。",
+    "sentence": "Our car broke down on the highway.",
+    "sentenceTrans": "私たちの車は高速道路で故障した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 2,
+    "word": "break out",
+    "meaning": "（戦争・火災などが）勃発する",
+    "explanation": "閉じ込められていた悪い事象が「障壁を破って(break) 外へ(out) 飛び出す」イメージ。",
+    "sentence": "World War II broke out in 1939.",
+    "sentenceTrans": "第二次世界大戦は1939年に勃発した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 3,
+    "word": "break into",
+    "meaning": "〜に押し入る、急に〜し始める",
+    "explanation": "「勢いよく壊して(break) 建物や状態の内部へ(into) 侵入する」イメージ。",
+    "sentence": "Thieves broke into the bank last night.",
+    "sentenceTrans": "昨夜、泥棒が銀行に押し入った。",
+    "importance": "★★★"
+  },
+  {
+    "id": 4,
+    "word": "break up",
+    "meaning": "解散する、別れる",
+    "explanation": "「完全に(up) バラバラに壊れる(break)」から、関係や集まりが終了するイメージ。",
+    "sentence": "The couple decided to break up.",
+    "sentenceTrans": "そのカップルは別れることにした。",
+    "importance": "★★★"
+  },
+  {
+    "id": 5,
+    "word": "break off",
+    "meaning": "（関係などを）絶つ、中断する",
+    "explanation": "「ポキッと折って(break) 切り離す(off)」から、交渉や関係を急にやめるイメージ。",
+    "sentence": "They broke off diplomatic relations.",
+    "sentenceTrans": "彼らは外交関係を断絶した。",
+    "importance": "★★"
+  },
+  {
+    "id": 6,
+    "word": "break through",
+    "meaning": "〜を突き破る、打開する",
+    "explanation": "「障壁を壊して(break) 通り抜ける(through)」から、困難を乗り越えるイメージ。",
+    "sentence": "The scientists broke through the medical barrier.",
+    "sentenceTrans": "科学者たちは医学的な障壁を突き破った。",
+    "importance": "★★"
+  },
+  {
+    "id": 7,
+    "word": "break away",
+    "meaning": "（束縛などから）逃れる、脱退する",
+    "explanation": "「組織や力関係を破って(break) 離れた場所へ(away) 去る」イメージ。",
+    "sentence": "He broke away from the religious sect.",
+    "sentenceTrans": "彼はその宗派から脱退した。",
+    "importance": "★★"
+  },
+  {
+    "id": 8,
+    "word": "break in on",
+    "meaning": "〜を妨げる、〜に割り込む",
+    "explanation": "人の会話や作業の「中に割り込んで(break in) 影響を及ぼす(on)」イメージ。",
+    "sentence": "Please don't break in on our conversation.",
+    "sentenceTrans": "私たちの会話に割り込まないでください。",
+    "importance": "★★"
+  },
+  {
+    "id": 9,
+    "word": "break one's word",
+    "meaning": "約束を破る",
+    "explanation": "「自分の発した言葉(word)・約束を 破壊する(break)」というそのままのイメージ。",
+    "sentence": "He never breaks his word.",
+    "sentenceTrans": "彼は決して約束を破らない。",
+    "importance": "★★★"
+  },
+  {
+    "id": 10,
+    "word": "break the ice",
+    "meaning": "緊張をほぐす、口火を切る",
+    "explanation": "初対面の場などの「冷え切った氷のような空気(the ice) を砕く(break)」イメージ。",
+    "sentence": "A short joke helped to break the ice.",
+    "sentenceTrans": "短いジョークが緊張をほぐすのに役立った。",
+    "importance": "★★"
+  },
+  {
+    "id": 11,
+    "word": "bring about",
+    "meaning": "〜を引き起こす",
+    "explanation": "「周りのあちこちに(about) 影響を運んでくる(bring)」から、変化や結果を生むイメージ。",
+    "sentence": "The new technology brought about major changes.",
+    "sentenceTrans": "新技術は大きな変化を引き起こした。",
+    "importance": "★★★"
+  },
+  {
+    "id": 12,
+    "word": "bring up",
+    "meaning": "（子供を）育てる、（問題などを）持ち出す",
+    "explanation": "「子供を高い位置へ(up) 成長させるよう育む(bring)」、または「議題を表面に(up) 持ち出す」。",
+    "sentence": "She was brought up by her grandparents.",
+    "sentenceTrans": "彼女は祖父母に育てられた。",
+    "importance": "★★★"
+  },
+  {
+    "id": 13,
+    "word": "bring out",
+    "meaning": "（製品などを）発売する、引き出す",
+    "explanation": "「内側にあるものを外へ(out) 連れ出す(bring)」から、出版・発売や才能の開花を表す。",
+    "sentence": "The company will bring out a new model next month.",
+    "sentenceTrans": "その会社は来月新モデルを発売する。",
+    "importance": "★★★"
+  },
+  {
+    "id": 14,
+    "word": "bring back",
+    "meaning": "〜を思い出させる、戻す",
+    "explanation": "「過去の記憶や物品を元の場所へ(back) 連れ戻す(bring)」イメージ。",
+    "sentence": "This song brings back happy memories.",
+    "sentenceTrans": "この歌は楽しい記憶を思い出させる。",
+    "importance": "★★★"
+  },
+  {
+    "id": 15,
+    "word": "bring in",
+    "meaning": "（法案などを）導入する、（収入などを）もたらす",
+    "explanation": "「外部のものを組織や家庭の内部へ(in) 持ち込む(bring)」イメージ。",
+    "sentence": "The government brought in a new tax law.",
+    "sentenceTrans": "政府は新しい税法を導入した。",
+    "importance": "★★"
+  },
+  {
+    "id": 16,
+    "word": "bring down",
+    "meaning": "（価格などを）下げる、（政権を）倒す",
+    "explanation": "「高い位置にあるもの（価格や権力）を下に(down) 引きずり下ろす(bring)」イメージ。",
+    "sentence": "They managed to bring down the high prices.",
+    "sentenceTrans": "彼らはなんとか高い価格を下げることができた。",
+    "importance": "★★"
+  },
+  {
+    "id": 17,
+    "word": "bring oneself to do",
+    "meaning": "〜する気になる（通例否定文）",
+    "explanation": "「自分自身(oneself) を行動の方向へ 運んでいく(bring)」イメージ。否定で「その気になれない」。",
+    "sentence": "I couldn't bring myself to tell her the truth.",
+    "sentenceTrans": "彼女に本当のことを言う気になれなかった。",
+    "importance": "★★"
+  },
+  {
+    "id": 18,
+    "word": "bring forward",
+    "meaning": "（日時を）繰り上げる、（提案などを）出す",
+    "explanation": "「予定や意見を前の方へ(forward) 引っ張ってくる(bring)」イメージ。",
+    "sentence": "The meeting was brought forward to Monday.",
+    "sentenceTrans": "会議は月曜日に繰り上げられた。",
+    "importance": "★"
+  },
+  {
+    "id": 19,
+    "word": "bring home to",
+    "meaning": "〜に〜を痛感させる",
+    "explanation": "「事実をその人の本拠地・心の中(home) へ 直接届ける(bring)」から、深く納得させるイメージ。",
+    "sentence": "The accident brought home to me the danger of driving.",
+    "sentenceTrans": "その事故で私は運転の危険性を痛感させられた。",
+    "importance": "★★"
+  },
+  {
+    "id": 20,
+    "word": "bring to light",
+    "meaning": "〜を明るみに出す、暴露する",
+    "explanation": "「隠されていたものを光の当たる場所(light) へ 運んでくる(bring)」イメージ。",
+    "sentence": "New evidence was brought to light.",
+    "sentenceTrans": "新しい証拠が明るみに出された。",
+    "importance": "★★"
+  },
+  {
+    "id": 21,
+    "word": "call for",
+    "meaning": "〜を要求する、必要とする",
+    "explanation": "「〜を求めて(for) 大声で叫ぶ(call)」から、必要性や要求を表すイメージ。",
+    "sentence": "This situation calls for immediate action.",
+    "sentenceTrans": "この状況は即座の行動を必要としている。",
+    "importance": "★★★"
+  },
+  {
+    "id": 22,
+    "word": "call off",
+    "meaning": "〜を中止する（キャンセルする）",
+    "explanation": "「声をかけて(call) 予定されていた活動から引き離す(off)」イメージ。",
+    "sentence": "The game was called off due to heavy rain.",
+    "sentenceTrans": "大雨のため試合は中止された。",
+    "importance": "★★★"
+  },
+  {
+    "id": 23,
+    "word": "call on",
+    "meaning": "（人を）訪問する（※atは場所）",
+    "explanation": "「人を指して(on) 声をかける(call)」ことから、その人のところへ訪ねていくイメージ。",
+    "sentence": "I will call on him tomorrow morning.",
+    "sentenceTrans": "明日の朝、彼を訪問する予定だ。",
+    "importance": "★★★"
+  },
+  {
+    "id": 24,
+    "word": "call up",
+    "meaning": "〜に電話をかける、（記憶を）呼び起こす",
+    "explanation": "「声をかけて呼び出し、手元や意識の表面へ(up) 持ち上げる」イメージ。",
+    "sentence": "The smell of the sea called up his childhood.",
+    "sentenceTrans": "海の匂いが彼の少年時代を呼び起こした。",
+    "importance": "★★"
+  },
+  {
+    "id": 25,
+    "word": "call back",
+    "meaning": "折り返し電話する、呼び戻す",
+    "explanation": "「声をかけて元の場所・状態へ(back) 引き戻す」イメージ。",
+    "sentence": "I will call you back in ten minutes.",
+    "sentenceTrans": "10分後に折り返し電話します。",
+    "importance": "★★★"
+  },
+  {
+    "id": 26,
+    "word": "call out",
+    "meaning": "大声で叫ぶ、呼び出す",
+    "explanation": "「声を外に(out) 向かって発する」または「人を外へ呼び出す」イメージ。",
+    "sentence": "She called out for help in the dark.",
+    "sentenceTrans": "彼女は暗闇の中で大声で助けを求めた。",
+    "importance": "★★"
+  },
+  {
+    "id": 27,
+    "word": "call in",
+    "meaning": "（医者・専門家などを）呼ぶ、内へ招き入れる",
+    "explanation": "「声をかけて部屋や組織の内部へ(in) 入ってもらう」イメージ。",
+    "sentence": "We need to call in a specialist.",
+    "sentenceTrans": "私たちは専門家を呼ぶ必要がある。",
+    "importance": "★★"
+  },
+  {
+    "id": 28,
+    "word": "call attention to",
+    "meaning": "〜に注意を促す",
+    "explanation": "「人々の注意(attention) を特定の対象に向かって 叫びかける(call)」イメージ。",
+    "sentence": "He called attention to the hidden costs.",
+    "sentenceTrans": "彼は隠れた費用に注意を促した。",
+    "importance": "★★"
+  },
+  {
+    "id": 29,
+    "word": "call names",
+    "meaning": "〜の悪口を言う",
+    "explanation": "「その人の本来の呼び名ではない不名誉な名前(names) で 呼ぶ(call)」イメージ。",
+    "sentence": "It's childish to call people names.",
+    "sentenceTrans": "人の悪口を言うのは子供じみている。",
+    "importance": "★★"
+  },
+  {
+    "id": 30,
+    "word": "call it a day",
+    "meaning": "（その日の）仕事を切り上げる",
+    "explanation": "「今の時点で今日の活動(it) を『1日分(a day)』だと 宣言する(call)」イメージ。",
+    "sentence": "Let's call it a day and go home.",
+    "sentenceTrans": "今日の仕事はここまでにして家に帰ろう。",
+    "importance": "★★"
+  },
+  {
+    "id": 31,
+    "word": "come up with",
+    "meaning": "〜を思いつく、提案する",
+    "explanation": "「アイディアが（with）手元にある状態で、水面に（up）ひょっこり現れる（come）」イメージ。",
+    "sentence": "He came up with a great plan.",
+    "sentenceTrans": "彼は素晴らしい計画を思いついた。",
+    "importance": "★★★"
+  },
+  {
+    "id": 32,
+    "word": "come across",
+    "meaning": "〜に偶然出くわす、印象を与える",
+    "explanation": "「視界や道を横切って(across) 自分のところにやってくる(come)」イメージ。",
+    "sentence": "I came across an old friend at the station.",
+    "sentenceTrans": "駅で偶然古い友人に会った。",
+    "importance": "★★★"
+  },
+  {
+    "id": 33,
+    "word": "come about",
+    "meaning": "（予期せぬことが）起こる",
+    "explanation": "「自分の周りのあちこちに(about) 何かがやってくる(come)」ことから、事象の発生を表す。",
+    "sentence": "How did this strange situation come about?",
+    "sentenceTrans": "どのようにしてこの奇妙な状況が起こったのか。",
+    "importance": "★★★"
+  },
+  {
+    "id": 34,
+    "word": "come by",
+    "meaning": "〜を手に入れる、立ち寄る",
+    "explanation": "「物の側(by) を通りかかる(come)」ときについでにパッと手に入れるイメージ。",
+    "sentence": "Good jobs are hard to come by these days.",
+    "sentenceTrans": "最近は良い仕事を手に入れるのが難しい。",
+    "importance": "★★★"
+  },
+  {
+    "id": 35,
+    "word": "come out",
+    "meaning": "発売される、明らかになる",
+    "explanation": "「内側の暗闇から外の明るい場所へ(out) 出てくる(come)」イメージ。",
+    "sentence": "The new album will come out next week.",
+    "sentenceTrans": "新しいアルバムは来週発売される。",
+    "importance": "★★★"
+  },
+  {
+    "id": 36,
+    "word": "come to",
+    "meaning": "意識を取り戻す、合計で〜になる",
+    "explanation": "「正常な状態や特定の数値という目標地点(to) へ 到着する(come)」イメージ。",
+    "sentence": "The patient finally came to.",
+    "sentenceTrans": "患者はついに意識を取り戻した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 37,
+    "word": "come into",
+    "meaning": "（財産などを）相続する、〜の状態になる",
+    "explanation": "「ある財産や状況の内部へ(into) すっぽり入る(come)」イメージ。",
+    "sentence": "He came into a large fortune after his uncle died.",
+    "sentenceTrans": "彼は叔父が亡くなった後、莫大な財産を相続した。",
+    "importance": "★★"
+  },
+  {
+    "id": 38,
+    "word": "come true",
+    "meaning": "（夢などが）実現する",
+    "explanation": "「夢や願いが、真実(true) の状態へ向かって やってくる(come)」イメージ。",
+    "sentence": "His dream of becoming a doctor came true.",
+    "sentenceTrans": "医者になるという彼の夢が実現した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 39,
+    "word": "come up to",
+    "meaning": "（期待などに）応える、〜に近づく",
+    "explanation": "「目標の基準の高さまで(up) 届くように やってくる(come to)」イメージ。",
+    "sentence": "The service didn't come up to our expectations.",
+    "sentenceTrans": "そのサービスは私たちの期待に応えなかった。",
+    "importance": "★★"
+  },
+  {
+    "id": 40,
+    "word": "come down with",
+    "meaning": "（病気に）かかる",
+    "explanation": "「病気の症状（with）によって、体が下へ(down) 倒れ込む(come)」イメージ。",
+    "sentence": "I think I am coming down with a cold.",
+    "sentenceTrans": "風邪をひきかけている気がする。",
+    "importance": "★★★"
+  },
+  {
+    "id": 41,
+    "word": "get over",
+    "meaning": "〜を乗り越える、回復する",
+    "explanation": "「障害物を弧を描いて越える(over) 状態を 手に入れる(get)」イメージ。",
+    "sentence": "It took him a long time to get over the shock.",
+    "sentenceTrans": "彼がそのショックを乗り越えるには長い時間がかかった。",
+    "importance": "★★★"
+  },
+  {
+    "id": 42,
+    "word": "get along with",
+    "meaning": "〜と仲良くやっていく",
+    "explanation": "「〜と一緒に(with) 前進する流れ(along) を 手に入れる(get)」イメージ。",
+    "sentence": "Do you get along with your new roommate?",
+    "sentenceTrans": "新しいルームメイトと仲良くやっていますか？",
+    "importance": "★★★"
+  },
+  {
+    "id": 43,
+    "word": "get through",
+    "meaning": "〜を終える、切り抜ける、電話が通じる",
+    "explanation": "「トンネルのような困難を通り抜ける(through) 状態に 到達する(get)」イメージ。",
+    "sentence": "I managed to get through the difficult exam.",
+    "sentenceTrans": "私はなんとかその難しい試験を切り抜けた。",
+    "importance": "★★★"
+  },
+  {
+    "id": 44,
+    "word": "get rid of",
+    "meaning": "〜を処分する、取り除く",
+    "explanation": "「〜から解放された(rid) 状態を 自分のものにする(get)」イメージ。",
+    "sentence": "You should get rid of these old magazines.",
+    "sentenceTrans": "これらの古い雑誌は処分したほうがいい。",
+    "importance": "★★★"
+  },
+  {
+    "id": 45,
+    "word": "get the better of",
+    "meaning": "〜に打ち勝つ、〜を出し抜く",
+    "explanation": "「相手より優位な立場(the better) を もぎ取る(get)」イメージ。",
+    "sentence": "His curiosity got the better of him.",
+    "sentenceTrans": "彼の好奇心が彼自身に打ち勝った（好奇心に勝てなかった）。",
+    "importance": "★★"
+  },
+  {
+    "id": 46,
+    "word": "get on one's nerves",
+    "meaning": "〜の神経に障る、いらいらさせる",
+    "explanation": "「人の神経(nerves) の真上(on) に 乗っかって刺激を与える(get)」イメージ。",
+    "sentence": "That loud noise is getting on my nerves.",
+    "sentenceTrans": "あの大きな雑音が私の神経に障る。",
+    "importance": "★★"
+  },
+  {
+    "id": 47,
+    "word": "get away with",
+    "meaning": "（罰などを）うまく逃れる",
+    "explanation": "「悪いこと（with）を抱えたまま、遠くへ(away) 逃げ去る状態を作る(get)」イメージ。",
+    "sentence": "He thought he could get away with cheating.",
+    "sentenceTrans": "彼はカンニングをしても逃げおおせると思っていた。",
+    "importance": "★★"
+  },
+  {
+    "id": 48,
+    "word": "get down to",
+    "meaning": "〜に本気で取り組む",
+    "explanation": "「腰を低く下ろして(down) 対象(to) に 向き合う状態に入る(get)」イメージ。",
+    "sentence": "Let's get down to business.",
+    "sentenceTrans": "本題（仕事）に入りましょう。",
+    "importance": "★★"
+  },
+  {
+    "id": 49,
+    "word": "get in touch with",
+    "meaning": "〜と連絡を取る",
+    "explanation": "「〜と接触している(in touch with) 状態を 手に入れる(get)」イメージ。",
+    "sentence": "I need to get in touch with the manager.",
+    "sentenceTrans": "私はマネージャーと連絡を取る必要がある。",
+    "importance": "★★★"
+  },
+  {
+    "id": 50,
+    "word": "get to",
+    "meaning": "〜に到着する、〜し始める",
+    "explanation": "「ある地点や行動の開始点(to) へ 到達する(get)」イメージ。",
+    "sentence": "We got to the hotel before dark.",
+    "sentenceTrans": "私たちは暗くなる前にホテルに到着した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 51,
+    "word": "give up",
+    "meaning": "〜を諦める、降伏する",
+    "explanation": "「持っているものを完全に(up) 相手に 差し出してしまう(give)」イメージ。",
+    "sentence": "Never give up your hope.",
+    "sentenceTrans": "決して希望を諦めてはならない。",
+    "importance": "★★★"
+  },
+  {
+    "id": 52,
+    "word": "give in to",
+    "meaning": "〜に屈する、降伏する",
+    "explanation": "「相手の支配領域の内部へ(in) 自分の身を 差し出す(give to)」イメージ。",
+    "sentence": "He finally gave in to their demands.",
+    "sentenceTrans": "彼はついに彼らの要求に屈した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 53,
+    "word": "give way to",
+    "meaning": "〜に譲歩する、屈する、〜に取って代わられる",
+    "explanation": "「自分の道(way) を 相手に対して 譲り渡す(give to)」イメージ。",
+    "sentence": "The old system gave way to the new one.",
+    "sentenceTrans": "古いシステムが新しいものに取って代わった。",
+    "importance": "★★★"
+  },
+  {
+    "id": 54,
+    "word": "give rise to",
+    "meaning": "〜を引き起こす、生む",
+    "explanation": "「事象の発生・上昇(rise) を 対象(to) に 与える(give)」イメージ。",
+    "sentence": "His remarks gave rise to a lot of rumors.",
+    "sentenceTrans": "彼の発言は多くの噂を引き起こした。",
+    "importance": "★★★"
+  },
+  {
+    "id": 55,
+    "word": "give off",
+    "meaning": "（臭い・光・熱などを）放つ",
+    "explanation": "「内部にあるものを、離れた場所へ(off) 放出する(give)」イメージ。",
+    "sentence": "The flowers gave off a sweet perfume.",
+    "sentenceTrans": "その花は甘い香りを放っていた。",
+    "importance": "★★★"
+  },
+  {
+    "id": 56,
+    "word": "give out",
+    "meaning": "配布する、（力などが）尽きる",
+    "explanation": "「外へ(out) 差し出す(give)」から配布、または「エネルギーを外に出し切って尽きる」。",
+    "sentence": "His strength gave out at the end of the race.",
+    "sentenceTrans": "レースの終わりに彼の力は尽きた。",
+    "importance": "★★"
+  },
+  {
+    "id": 57,
+    "word": "give birth to",
+    "meaning": "〜を出産する、〜を生み出す",
+    "explanation": "「誕生(birth) という現象を 世界(to) に 与える(give)」イメージ。",
+    "sentence": "She gave birth to a healthy baby boy.",
+    "sentenceTrans": "彼女は元気な男の赤ちゃんを出産した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 58,
+    "word": "give a hand",
+    "meaning": "手を貸す、手伝う",
+    "explanation": "「自分の手(a hand) を 相手に 差し出す(give)」イメージ。",
+    "sentence": "Could you give me a hand with this box?",
+    "sentenceTrans": "この箱を運ぶのを手伝ってくれませんか？",
+    "importance": "★★★"
+  },
+  {
+    "id": 59,
+    "word": "give away",
+    "meaning": "（秘密を）漏らす、ただで売る/配る",
+    "explanation": "「手元から遠く離れた場所へ(away) タダで渡してしまう(give)」イメージ。秘密を漏らす意も。",
+    "sentence": "He accidentally gave away the secret.",
+    "sentenceTrans": "彼はうっかり秘密を漏らしてしまった。",
+    "importance": "★★"
+  },
+  {
+    "id": 60,
+    "word": "give credit to",
+    "meaning": "〜を信用する、〜の功績を認める",
+    "explanation": "「信用・功績(credit) を 対象(to) に 与える(give)」イメージ。",
+    "sentence": "We must give credit to her hard work.",
+    "sentenceTrans": "私たちは彼女の努力の功績を認めなければならない。",
+    "importance": "★★"
+  },
+  {
+    "id": 61,
+    "word": "look forward to",
+    "meaning": "〜を楽しみに待つ",
+    "explanation": "「未来の前方(forward) に 視線を向けて(look to) ワクワクする」イメージ。toは前置詞。",
+    "sentence": "I'm looking forward to seeing you.",
+    "sentenceTrans": "あなたにお会いできるのを楽しみにしています。",
+    "importance": "★★★"
+  },
+  {
+    "id": 62,
+    "word": "look into",
+    "meaning": "〜を調査する、のぞき込む",
+    "explanation": "「問題の内部(into) に 視線を向ける(look)」から、調査するイメージ。",
+    "sentence": "The police are looking into the cause of the accident.",
+    "sentenceTrans": "警察は事故の原因を調査している。",
+    "importance": "★★★"
+  },
+  {
+    "id": 63,
+    "word": "look up to",
+    "meaning": "〜を尊敬する",
+    "explanation": "「視線を上へ(up) 向けて 対象(to) を 見上げる」から、尊敬のイメージ。",
+    "sentence": "Many students look up to the teacher.",
+    "sentenceTrans": "多くの生徒がその先生を尊敬している。",
+    "importance": "★★★"
+  },
+  {
+    "id": 64,
+    "word": "look down on",
+    "meaning": "〜を見下す、軽蔑する",
+    "explanation": "",
+    "sentence": "You shouldn't look down on others.",
+    "sentenceTrans": "他人を見下すべきではない。",
+    "importance": "★★★"
+  },
+  {
+    "id": 65,
+    "word": "look after",
+    "meaning": "〜の世話をする",
+    "explanation": "「後ろ(after) に ついていって 視線を注ぎ(look) 見守る」イメージ。",
+    "sentence": "She looked after her sick mother.",
+    "sentenceTrans": "彼女は病気の母親の世話をした。",
+    "importance": "★★★"
+  },
+  {
+    "id": 66,
+    "word": "look up",
+    "meaning": "（辞書で）調べる、見上げる",
+    "explanation": "「文字や単語を視線の表面に(up) 掘り出すように 見る(look)」イメージ。",
+    "sentence": "Look up the word in your dictionary.",
+    "sentenceTrans": "辞書でその単語を調べなさい。",
+    "importance": "★★★"
+  },
+  {
+    "id": 67,
+    "word": "look out for",
+    "meaning": "〜に気を配る、注意する",
+    "explanation": "「外側に(out) 視線を向けて、危険がないか求めて(for) 警戒する」イメージ。",
+    "sentence": "Look out for cars when you cross the street.",
+    "sentenceTrans": "通りを渡るときは車に注意しなさい。",
+    "importance": "★★★"
+  },
+  {
+    "id": 68,
+    "word": "look over",
+    "meaning": "〜にざっと目を通す",
+    "explanation": "",
+    "sentence": "Could you look over my essay before I submit it?",
+    "sentenceTrans": "提出する前に私のエッセイにざっと目を通してくれませんか？",
+    "importance": "★★"
+  },
+  {
+    "id": 69,
+    "word": "look for",
+    "meaning": "〜を探す",
+    "explanation": "「対象を求めて(for) 視線をあちこちに向ける(look)」イメージ。",
+    "sentence": "What are you looking for?",
+    "sentenceTrans": "あなたは何を探しているのですか？",
+    "importance": "★★★"
+  },
+  {
+    "id": 70,
+    "word": "look back on",
+    "meaning": "〜を回顧する、振り返る",
+    "explanation": "「過去の後方(back) に 視線を戻して(look) その記憶の上(on) に留まる」イメージ。",
+    "sentence": "He looks back on his college days with pleasure.",
+    "sentenceTrans": "彼は大学時代を楽しく振り返る。",
+    "importance": "★★"
+  },
+  {
+    "id": 71,
+    "word": "make up for",
+    "meaning": "〜の埋め合わせをする、補う",
+    "explanation": "「欠陥を埋めて完全な状態(up) を 作り出し(make)、対象に届ける(for)」イメージ。",
+    "sentence": "I must make up for lost time.",
+    "sentenceTrans": "私は遅れた時間の埋め合わせをしなければならない。",
+    "importance": "★★★"
+  },
+  {
+    "id": 72,
+    "word": "make out",
+    "meaning": "〜を理解する、見分ける",
+    "explanation": "「混沌とした中から形あるものを外へ(out) 作り出す(make)」から、判別・理解する意に。",
+    "sentence": "I could not make out what he was saying.",
+    "sentenceTrans": "彼が何と言っているのか理解できなかった。",
+    "importance": "★★★"
+  },
+  {
+    "id": 73,
+    "word": "make sense of",
+    "meaning": "〜を理解する",
+    "explanation": "「対象(of) の中に 意味(sense) を 作り出す(make)」イメージ。",
+    "sentence": "Can you make sense of this poem?",
+    "sentenceTrans": "この詩の意味が理解できますか？",
+    "importance": "★★★"
+  },
+  {
+    "id": 74,
+    "word": "make use of",
+    "meaning": "〜を利用する",
+    "explanation": "「対象(of) の 使用状態(use) を 作り出す(make)」イメージ。",
+    "sentence": "We should make use of this opportunity.",
+    "sentenceTrans": "私たちはこの機会を利用すべきだ。",
+    "importance": "★★★"
+  },
+  {
+    "id": 75,
+    "word": "make a point of doing",
+    "meaning": "必ず〜することにしている",
+    "explanation": "「特定の行動を、自分の生活の重要な方針・点(a point) として 作り上げる(make)」イメージ。",
+    "sentence": "I make a point of jogging every morning.",
+    "sentenceTrans": "私は毎朝必ずジョギングすることにしている。",
+    "importance": "★★★"
+  },
+  {
+    "id": 76,
+    "word": "make for",
+    "meaning": "〜の方へ進む、〜に寄与する",
+    "explanation": "「ある目的地を求めて(for) そこに向かう動きを 自ら作り出す(make)」イメージ。",
+    "sentence": "They made for the nearest shelter when it rained.",
+    "sentenceTrans": "雨が降ってきたとき、彼らは一番近い避難所へ向かった。",
+    "importance": "★★"
+  },
+  {
+    "id": 77,
+    "word": "make up one's mind",
+    "meaning": "決心する",
+    "explanation": "「自分の心(mind) のパーツを組み立てて 完全に(up) 作り上げる(make)」イメージ。",
+    "sentence": "He finally made up his mind to study abroad.",
+    "sentenceTrans": "彼はついに留学する決心をした。",
+    "importance": "★★★"
+  },
+  {
+    "id": 78,
+    "word": "make do with",
+    "meaning": "〜で間に合わせる、我慢する",
+    "explanation": "「手元にあるもの（with）を使って、なんとか行動(do) を 作り出す(make)」イメージ。",
+    "sentence": "We have to make do with this small budget.",
+    "sentenceTrans": "私たちはこの少ない予算で間に合わせなければならない。",
+    "importance": "★★"
+  },
+  {
+    "id": 79,
+    "word": "make believe",
+    "meaning": "〜のふりをする",
+    "explanation": "「それが信じられる(believe) ような状況を 意図的に作り出す(make)」イメージ。",
+    "sentence": "The children made believe they were pirates.",
+    "sentenceTrans": "子供たちは海賊のふりをして遊んだ。",
+    "importance": "★★"
+  },
+  {
+    "id": 80,
+    "word": "make fun of",
+    "meaning": "〜をからかう",
+    "explanation": "「対象(of) を使って 面白み・冗談(fun) を 作り出す(make)」イメージ。",
+    "sentence": "Don't make fun of his mistake.",
+    "sentenceTrans": "彼の間違いをからかってはいけない。",
+    "importance": "★★★"
+  },
+  {
+    "id": 81,
+    "word": "put up with",
+    "meaning": "〜を我慢する",
+    "explanation": "「不快なものを自分の前に掲げられた（put up）状態で、それと一緒に（with）じっと耐える」イメージ。",
+    "sentence": "I cannot put up with his bad manners.",
+    "sentenceTrans": "彼のマナーの悪さには我慢できない。",
+    "importance": "★★★"
+  },
+  {
+    "id": 82,
+    "word": "put off",
+    "meaning": "〜を延期する",
+    "explanation": "「予定を現在の位置から 離れた場所へ(off) 置く(put)」イメージ。",
+    "sentence": "Never put off until tomorrow what you can do today.",
+    "sentenceTrans": "今日できることを明日まで延期するな。",
+    "importance": "★★★"
+  },
+  {
+    "id": 83,
+    "word": "put on",
+    "meaning": "〜を身につける、着る",
+    "explanation": "「衣服を自分の体の表面(on) に 設置する(put)」イメージ。",
+    "sentence": "He put on his coat and went out.",
+    "sentenceTrans": "彼はコートを着て出かけた。",
+    "importance": "★★★"
+  },
+  {
+    "id": 84,
+    "word": "put out",
+    "meaning": "（火・明かりを）消す",
+    "explanation": "「火を燃焼している状態の 外へ(out) 押し出す(put)」イメージ。",
+    "sentence": "Please put out your cigarette.",
+    "sentenceTrans": "タバコの火を消してください。",
+    "importance": "★★★"
+  },
+  {
+    "id": 85,
+    "word": "put forward",
+    "meaning": "（案などを）提出する、提案する",
+    "explanation": "「アイデアや意見をみんなの前のほうへ(forward) 提示する(put)」イメージ。",
+    "sentence": "She put forward an interesting theory.",
+    "sentenceTrans": "彼女は興味深い理論を提案した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 86,
+    "word": "put an end to",
+    "meaning": "〜を終わらせる",
+    "explanation": "「終わり(an end) という状態を 対象(to) に 設置する(put)」イメージ。",
+    "sentence": "We must put an end to this conflict.",
+    "sentenceTrans": "私たちはこの紛争を終わらせなければならない。",
+    "importance": "★★★"
+  },
+  {
+    "id": 87,
+    "word": "put into practice",
+    "meaning": "〜を実行に移す",
+    "explanation": "「計画を 実践・実行の空間(into practice) へ 投げ入れる(put)」イメージ。",
+    "sentence": "It's time to put your plan into practice.",
+    "sentenceTrans": "計画を実行に移す時だ。",
+    "importance": "★★★"
+  },
+  {
+    "id": 88,
+    "word": "put together",
+    "meaning": "〜を組み立てる、まとめる",
+    "explanation": "「バラバラの部品を 一緒の場所へ(together) 配置する(put)」イメージ。",
+    "sentence": "They put together a new team for the project.",
+    "sentenceTrans": "彼らはプロジェクトのために新しいチームを結成した（まとめた）。",
+    "importance": "★★"
+  },
+  {
+    "id": 89,
+    "word": "put emphasis on",
+    "meaning": "〜を強調する、重視する",
+    "explanation": "「強調・重み(emphasis) を 対象の上(on) に 載せる(put)」イメージ。",
+    "sentence": "The school puts emphasis on language education.",
+    "sentenceTrans": "その学校は語学教育を重視している。",
+    "importance": "★★"
+  },
+  {
+    "id": 90,
+    "word": "put through",
+    "meaning": "（電話を）つなぐ、〜を経験させる",
+    "explanation": "「線を通り抜けさせて(through) 相手に 到達させる(put)」イメージ。",
+    "sentence": "Could you put me through to the sales department?",
+    "sentenceTrans": "営業部につないでいただけますか？",
+    "importance": "★★"
+  },
+  {
+    "id": 91,
+    "word": "take after",
+    "meaning": "〜に似ている",
+    "explanation": "「後ろに（after）ついていって、同じ型や性質を自分のものにする（take）」イメージ。",
+    "sentence": "He takes after his father in character.",
+    "sentenceTrans": "彼は性格が父親に似ている。",
+    "importance": "★★★"
+  },
+  {
+    "id": 92,
+    "word": "take off",
+    "meaning": "離陸する、脱ぐ、取り去る",
+    "explanation": "「地面や体から 完全に離れた状態(off) を 自分のものにする(take)」イメージ。",
+    "sentence": "The airplane took off smoothly.",
+    "sentenceTrans": "飛行機はスムーズに離陸した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 93,
+    "word": "take over",
+    "meaning": "〜を引き継ぐ、乗っ取る",
+    "explanation": "「相手の領域を越えて(over) 自分の支配下に 収める(take)」イメージ。",
+    "sentence": "She will take over the business next year.",
+    "sentenceTrans": "彼女は来年その事業を引き継ぐ。",
+    "importance": "★★★"
+  },
+  {
+    "id": 94,
+    "word": "take part in",
+    "meaning": "〜に参加する",
+    "explanation": "「活動の 役割・一部分(part) を 自分のものとして受け取る(take in)」イメージ。",
+    "sentence": "Many students took part in the volunteer work.",
+    "sentenceTrans": "多くの生徒がボランティア活動に参加した。",
+    "importance": "★★★"
+  },
+  {
+    "id": 95,
+    "word": "take place",
+    "meaning": "（行事などが）開催される、起こる",
+    "explanation": "「予定されていた 場所・空間(place) を 物理的に占める(take)」イメージ。",
+    "sentence": "The festival takes place every summer.",
+    "sentenceTrans": "その祭りは毎年夏に開催される。",
+    "importance": "★★★"
+  },
+  {
+    "id": 96,
+    "word": "take advantage of",
+    "meaning": "〜を利用する、つけ込む",
+    "explanation": "「対象(of) が持つ 優位な条件(advantage) を 自分の手に入れる(take)」イメージ。",
+    "sentence": "You should take advantage of this opportunity.",
+    "sentenceTrans": "この機会を利用するべきだ。",
+    "importance": "★★★"
+  },
+  {
+    "id": 97,
+    "word": "take in",
+    "meaning": "〜を理解する、騙す、取り込む",
+    "explanation": "「外にあるものを自分の頭や空間の 内部へ(in) 取り入れる(take)」イメージ。騙すの意も頻出。",
+    "sentence": "It was hard to take in all the information.",
+    "sentenceTrans": "すべての情報を理解するのは難しかった。",
+    "importance": "★★★"
+  },
+  {
+    "id": 98,
+    "word": "take up",
+    "meaning": "（仕事・趣味を）始める、（空間・時間を）占める",
+    "explanation": "「活動を自分の手で 上へ(up) 持ち上げて 開始する(take)」イメージ。",
+    "sentence": "He took up photography as a new hobby.",
+    "sentenceTrans": "彼は新しい趣味として写真を始めた。",
+    "importance": "★★★"
+  },
+  {
+    "id": 99,
+    "word": "take care of",
+    "meaning": "〜の世話をする、処理する",
+    "explanation": "「対象(of) に対する 配慮・注意(care) を 自分の手で引き受ける(take)」イメージ。",
+    "sentence": "Who will take care of the dog?",
+    "sentenceTrans": "誰がその犬の世話をしますか？",
+    "importance": "★★★"
+  },
+  {
+    "id": 100,
+    "word": "take ~ for granted",
+    "meaning": "〜を当然のことと思う",
+    "explanation": "「対象を、すでに与えられた確定事項(granted) として(for) 自分の頭に受け入れる(take)」イメージ。",
+    "sentence": "We take freedom for granted.",
+    "sentenceTrans": "私たちは自由を当然のことと思っている。",
+    "importance": "★★★"
+  }
+];
+
+let learnedIds = new Set(JSON.parse(localStorage.getItem('vocabuil_phrasal_learned_taku') || '[]'));
+let showUnlearnedOnly = false;
+let isShuffled = false;
+
+let currentIndex = 0;
+let isEnToJa = true;
+let isQuizMode = false;
+let ttsEnabled = true;
+let isAutoPlaying = false;
+let autoPlayInterval = null;
+let autoSpeed = 2500;
+let currentList = [...wordsData];
+let isAnswerShown = false;
+let voices = [];
+let selectedVoiceIndex = 0;
+
+const elCard = document.getElementById('flashcard');
+const elCardWord = document.getElementById('card-word');
+const elCardMeaning = document.getElementById('card-meaning');
+const elCardHint = document.getElementById('card-hint');
+const elCardExp = document.getElementById('card-explanation');
+const elCardSent = document.getElementById('card-sentence');
+const elCardId = document.getElementById('card-id');
+const elCardImp = document.getElementById('card-importance');
+const elProgress = document.getElementById('progress-text');
+const elShowAnswer = document.getElementById('btn-show-answer');
+const elQuizArea = document.getElementById('quiz-area');
+const elEmptyMsg = document.getElementById('empty-message');
+const btnLearned = document.getElementById('btn-mark-learned');
+const navButtons = document.getElementById('nav-buttons');
+const quizBtns = document.querySelectorAll('.quiz-btn');
+
+function updateList() {
+  if (showUnlearnedOnly) {
+    currentList = wordsData.filter(w => !learnedIds.has(w.id));
+  } else {
+    currentList = [...wordsData];
+  }
+  
+  if (isShuffled) {
+    currentList.sort(() => 0.5 - Math.random());
+  }
+  
+  currentIndex = 0;
+  
+  if (currentList.length === 0) {
+    elCard.style.display = 'none';
+    elQuizArea.style.display = 'none';
+    navButtons.style.display = 'none';
+    elEmptyMsg.style.display = 'block';
+    if (isAutoPlaying) document.getElementById('btn-auto').click();
+  } else {
+    elCard.style.display = 'flex';
+    navButtons.style.display = 'flex';
+    elEmptyMsg.style.display = 'none';
+    renderCard();
+  }
+}
+
+function initVoices() {
+  voices = speechSynthesis.getVoices().filter(v => v.lang.includes('en'));
+  const select = document.getElementById('voice-select');
+  select.innerHTML = '';
+  voices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = v.name;
+    select.appendChild(opt);
+  });
+  select.onchange = (e) => selectedVoiceIndex = e.target.value;
+}
+speechSynthesis.onvoiceschanged = initVoices;
+
+function speak(text) {
+  if (!ttsEnabled) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  if (voices.length > 0) utter.voice = voices[selectedVoiceIndex];
+  utter.rate = 1.0;
+  speechSynthesis.speak(utter);
+}
+
+function generateHint(word) {
+  return word.split(' ').map(w => {
+    if(w.length <= 1) return w;
+    return w[0] + ' _ '.repeat(w.length - 1).trim();
+  }).join(' &nbsp; ');
+}
+
+function renderCard() {
+  if(currentList.length === 0) return;
+  
+  const item = currentList[currentIndex];
+  elCardId.textContent = "#" + item.id;
+  elCardImp.textContent = item.importance;
+  elProgress.textContent = `${currentIndex + 1} / ${currentList.length}`;
+  
+  if (learnedIds.has(item.id)) {
+    btnLearned.classList.add('learned');
+    btnLearned.textContent = "★ 覚えた！";
+  } else {
+    btnLearned.classList.remove('learned');
+    btnLearned.textContent = "✓ 覚えた？";
+  }
+  
+  isAnswerShown = false;
+  elShowAnswer.textContent = "Answer";
+  elCardExp.style.display = 'none';
+  elCardSent.style.display = 'none';
+  
+  if (isQuizMode) {
+    renderQuiz();
+    return;
+  }
+
+  elCard.style.display = 'flex';
+  elQuizArea.style.display = 'none';
+  elShowAnswer.style.display = 'block';
+  btnLearned.style.display = 'block';
+  
+  if (isEnToJa) {
+    elCardHint.classList.add('hidden');
+    elCardWord.textContent = item.word;
+    elCardWord.style.display = 'block';
+    elCardMeaning.style.display = 'none';
+    speak(item.word);
+  } else {
+    elCardHint.innerHTML = generateHint(item.word);
+    elCardHint.classList.remove('hidden');
+    elCardMeaning.textContent = item.meaning;
+    elCardMeaning.style.display = 'block';
+    elCardWord.style.display = 'none';
+  }
+}
+
+function showAnswer() {
+  if (isAnswerShown || currentList.length === 0) return;
+  isAnswerShown = true;
+  const item = currentList[currentIndex];
+  
+  elCardWord.textContent = item.word;
+  elCardMeaning.textContent = item.meaning;
+  elCardExp.innerHTML = `<b>【イメージ】</b><br>${item.explanation}`;
+  elCardSent.innerHTML = `<br><b>【例文】</b><br>${item.sentence}<br>${item.sentenceTrans}`;
+  
+  elCardWord.style.display = 'block';
+  elCardMeaning.style.display = 'block';
+  elCardExp.style.display = 'block';
+  elCardSent.style.display = 'block';
+  elCardHint.classList.add('hidden');
+  
+  elShowAnswer.textContent = "Next";
+  if (!isEnToJa) speak(item.word);
+}
+
+function renderQuiz() {
+  const item = currentList[currentIndex];
+  elCard.style.display = 'flex';
+  elQuizArea.style.display = 'flex';
+  elShowAnswer.style.display = 'none';
+  btnLearned.style.display = 'none';
+  
+  elCardHint.classList.add('hidden');
+  
+  if (isEnToJa) {
+    elCardWord.textContent = item.word;
+    speak(item.word);
+  } else {
+    elCardWord.textContent = item.meaning;
+  }
+  
+  elCardMeaning.style.display = 'none';
+  elCardWord.style.display = 'block';
+  
+  let answerText = isEnToJa ? item.meaning : item.word;
+  let options = [answerText];
+  const others = currentList.filter(x => x.id !== item.id);
+  others.sort(() => 0.5 - Math.random());
+  for(let i=0; i<3 && i<others.length; i++) {
+    options.push(isEnToJa ? others[i].meaning : others[i].word);
+  }
+  options.sort(() => 0.5 - Math.random());
+  
+  quizBtns.forEach((btn, i) => {
+    btn.textContent = options[i] || "";
+    btn.className = "quiz-btn";
+    btn.onclick = () => handleQuizClick(btn, answerText, item);
+  });
+}
+
+function handleQuizClick(btn, answerText, item) {
+  if(btn.textContent === answerText) {
+    btn.classList.add('quiz-correct');
+    if(!isEnToJa) speak(item.word);
+    setTimeout(nextCard, 800);
+  } else {
+    btn.classList.add('quiz-wrong');
+    quizBtns.forEach(b => {
+      if(b.textContent === answerText) b.classList.add('quiz-correct');
+    });
+  }
+}
+
+function nextCard() {
+  if (currentList.length === 0) return;
+  currentIndex = (currentIndex + 1) % currentList.length;
+  renderCard();
+}
+function prevCard() {
+  if (currentList.length === 0) return;
+  currentIndex = (currentIndex - 1 + currentList.length) % currentList.length;
+  renderCard();
+}
+
+document.getElementById('btn-next').addEventListener('click', () => { if(!isAutoPlaying) nextCard(); });
+document.getElementById('btn-prev').addEventListener('click', () => { if(!isAutoPlaying) prevCard(); });
+elShowAnswer.addEventListener('click', () => {
+  if (!isAnswerShown) showAnswer();
+  else nextCard();
+});
+
+document.getElementById('btn-mode-enja').addEventListener('click', (e) => {
+  isEnToJa = true;
+  e.target.classList.add('btn-active');
+  document.getElementById('btn-mode-jaen').classList.remove('btn-active');
+  renderCard();
+});
+document.getElementById('btn-mode-jaen').addEventListener('click', (e) => {
+  isEnToJa = false;
+  e.target.classList.add('btn-active');
+  document.getElementById('btn-mode-enja').classList.remove('btn-active');
+  renderCard();
+});
+
+document.getElementById('btn-quiz-toggle').addEventListener('click', (e) => {
+  isQuizMode = !isQuizMode;
+  e.target.textContent = isQuizMode ? "ON" : "OFF";
+  e.target.classList.toggle('btn-active');
+  renderCard();
+});
+
+document.getElementById('btn-shuffle').addEventListener('click', (e) => {
+  isShuffled = !isShuffled;
+  if(isShuffled) e.target.classList.add('btn-active');
+  else e.target.classList.remove('btn-active');
+  updateList();
+});
+
+document.getElementById('filter-select').addEventListener('change', (e) => {
+  showUnlearnedOnly = (e.target.value === 'unlearned');
+  updateList();
+});
+
+btnLearned.addEventListener('click', (e) => {
+  if (currentList.length === 0) return;
+  const item = currentList[currentIndex];
+  if (learnedIds.has(item.id)) {
+    learnedIds.delete(item.id);
+    e.target.classList.remove('learned');
+    e.target.textContent = "✓ 覚えた？";
+  } else {
+    learnedIds.add(item.id);
+    e.target.classList.add('learned');
+    e.target.textContent = "★ 覚えた！";
+  }
+  localStorage.setItem('vocabuil_phrasal_learned_taku', JSON.stringify([...learnedIds]));
+});
+
+document.getElementById('btn-tts').addEventListener('click', (e) => {
+  ttsEnabled = !ttsEnabled;
+  e.target.textContent = ttsEnabled ? "ON" : "OFF";
+  e.target.classList.toggle('btn-active');
+});
+
+function startAutoPlay() {
+  autoPlayInterval = setInterval(() => {
+    if (!isAnswerShown) showAnswer();
+    else nextCard();
+  }, autoSpeed);
+}
+
+document.getElementById('btn-auto').addEventListener('click', (e) => {
+  if (currentList.length === 0) return;
+  isAutoPlaying = !isAutoPlaying;
+  if (isAutoPlaying) {
+    e.target.classList.add('btn-active');
+    e.target.textContent = "STOP";
+    startAutoPlay();
+  } else {
+    e.target.classList.remove('btn-active');
+    e.target.textContent = "PLAY";
+    clearInterval(autoPlayInterval);
+  }
+});
+
+document.getElementById('auto-speed-slider').addEventListener('input', (e) => {
+  const val = parseFloat(e.target.value);
+  autoSpeed = val * 1000;
+  document.getElementById('speed-display').textContent = val.toFixed(1) + 's';
+  if (isAutoPlaying) {
+    clearInterval(autoPlayInterval);
+    startAutoPlay();
+  }
+});
+
+initVoices();
+updateList();
+
+</script>
+</body>
+</html>
